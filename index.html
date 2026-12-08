@@ -1,65 +1,435 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Security Hardening Tracker</title>
-<meta name="claude:search" content="Interactive security hardening tracker for a software team. Lists about 125 prioritized tasks in a sidebar with Network, Application and Controls sections with step-by-step how-to guides across identity, secrets, Git, CI/CD, AWS, network, Databricks, Kubernetes, datastores, apps, logging, devices and governance. Each task has a status, owner, due date and notes, with filters, progress bars and the option to add items. Similar to a security checklist or project board.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f27;--mu:#6a7383;--bd:#e3e6ec;--ac:#2f5bea;--c:#d93a3a;--h:#e8871e;--m:#2f7fd9;--l:#8a93a3;--ok:#1f9d63;--wr:#d99a1e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--card:#1a1f28;--tx:#e8ebf1;--mu:#98a1b3;--bd:#2b3240;--ac:#6b8cff}}
-:root[data-theme="dark"]{--bg:#12151b;--card:#1a1f28;--tx:#e8ebf1;--mu:#98a1b3;--bd:#2b3240;--ac:#6b8cff}
-html,body{height:auto}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.w{max-width:1040px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0}.sub{color:var(--mu);margin:2px 0 14px}
-.hero{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;display:grid;gap:12px}.pct{font-size:34px;font-weight:700}
-.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--bd)}.bar i{display:block}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.tile{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;color:var(--mu)}.tile b{font-size:20px;display:block;color:var(--tx)}
-.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}
-.ac{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;color:inherit;font:inherit}.ac.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
-.mini{height:5px;background:var(--bd);border-radius:3px;margin-top:6px;overflow:hidden}.mini i{display:block;height:100%;background:var(--ok)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.tab{border:1px solid var(--bd);background:var(--card);color:inherit;border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit}.tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 6px}.tools input[type=search]{flex:1;min-width:160px}
-input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 8px}
-.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}.btn.g2{background:none;color:var(--tx);border:1px solid var(--bd)}
-.g{margin-top:18px}.g h2{font-size:15px;margin:0 0 6px;display:flex;justify-content:space-between}
-.row{display:grid;grid-template-columns:28px 1fr auto 28px;gap:10px;align-items:start;background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--l);border-radius:10px;padding:10px;margin-bottom:6px}
-.row.vC{border-left-color:var(--c)}.row.vH{border-left-color:var(--h)}.row.vM{border-left-color:var(--m)}.row.done .tt{text-decoration:line-through;color:var(--mu)}
-.ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--bd);background:none;color:#fff;cursor:pointer;padding:0;font-size:13px;line-height:1}.done .ck{background:var(--ok);border-color:var(--ok)}
-.tt{font-weight:600}.cp .ff{display:none}.cp .ex .ff{display:block}.ly{font-size:18px;margin:28px 0 0;border-bottom:2px solid var(--ac);padding-bottom:4px}#lay{display:none}.shell{display:flex;align-items:flex-start;max-width:1320px;margin:0 auto}#sb{width:240px;flex:none;position:sticky;top:0;max-height:100vh;overflow:auto;padding:20px 8px 20px 16px}.shell .w{flex:1;min-width:0;margin:0}.sg{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:18px 8px 6px}.sb{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:8px 10px;border-radius:8px;cursor:pointer}.sb:hover{background:var(--bd)}.sb.on{background:var(--ac);color:#fff}.sb small{display:block;opacity:.75;font-size:11px}.ff{color:var(--mu);font-size:13px}.b{display:inline-block;font-size:11px;border:1px solid var(--bd);border-radius:999px;padding:1px 8px;margin:5px 5px 0 0;color:var(--mu)}
-.b.vC{color:var(--c);border-color:var(--c)}.b.vH{color:var(--h);border-color:var(--h)}.b.vM{color:var(--m);border-color:var(--m)}
-select.s{font-weight:600}select.s.doing{color:var(--wr)}select.s.blocked{color:var(--c)}select.s.done{color:var(--ok)}
-.ex{grid-column:2/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.ex label{font-size:12px;color:var(--mu);display:grid;gap:3px}.ex .f{grid-column:1/-1}
-dialog{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;width:min(520px,92vw)}dialog::backdrop{background:#0008}
-@media(max-width:560px){.row{grid-template-columns:28px 1fr 28px}.row select.s{grid-column:2}.ex{grid-template-columns:1fr}}
-#sb{background:var(--card);border-right:1px solid var(--bd);height:100vh}.bd0{font-weight:700;font-size:16px;padding:6px 10px 14px}.sb{margin-bottom:4px;padding:10px 12px}
-.nb{display:flex;gap:6px;overflow-x:auto;margin:14px 0 4px;border-bottom:1px solid var(--bd)}.nt{flex:none;text-align:left;background:none;border:0;border-bottom:3px solid transparent;color:inherit;font:inherit;padding:8px 14px;cursor:pointer;display:grid}.nt span,.nt small{color:var(--mu);font-size:12px}.nt.on{border-bottom-color:var(--ac)}.nt.on b{color:var(--ac)}
-.ovg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}.oc{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}.oc h2{margin:0;font-size:18px}.ocr{display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-top:6px;color:inherit;font:inherit;cursor:pointer;text-align:left}.ocr:hover{border-color:var(--ac)}
-[data-v=o] #areas,[data-v=o] #tabs,[data-v=o] .tools,[data-v=o] #list,[data-v=o] #nb,[data-v=o] #pt{display:none}[data-v=s] #hero,[data-v=s] #ov,[data-v=s] #ovh{display:none}
-.sl,.bg{display:none}.bg{font-style:normal;font-size:12px;color:var(--mu);margin-top:2px}.sb.on .bg{color:#fff}
-@media(max-width:760px){.shell .w{padding:14px 10px 60px}#sb{width:68px;padding:10px 4px}.bd0{display:none}.sb{text-align:center;padding:10px 2px;font-size:12px}.fl,.sb small{display:none}.sl,.bg{display:block}.ovg{grid-template-columns:1fr}.areas{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.nt{padding:8px 10px}}
-[data-s=a] #tabs{display:none}
-.tw{overflow-x:auto;margin-top:14px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}table.t{border-collapse:collapse;width:100%;min-width:980px}.t th{text-align:left;font-size:12px;color:var(--mu);padding:8px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}.t td{padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:top;font-size:13px}.t tr.done td{color:var(--mu)}.t .svC{color:var(--c);font-weight:600}.t .svH{color:var(--h);font-weight:600}.t .svM{color:var(--m)}.t .yes{color:var(--c);font-weight:600}.t tr.dt td{background:var(--bg)}.nt2{background:none;border:0;color:var(--mu);cursor:pointer;font-size:14px}#tbl{display:none}[data-s=a] #tbl{display:block}[data-s=a] #areas,[data-s=a] .tools,[data-s=a] #list{display:none}
-.t td[contenteditable]{cursor:text;min-width:90px}.t td[contenteditable]:focus{outline:none;background:var(--bg);box-shadow:inset 0 0 0 2px var(--ac)}.t td[contenteditable]:empty:before{content:"-";color:var(--mu)}.t select{font:inherit;font-size:13px;max-width:130px}.t select.svC{color:var(--c);font-weight:600}.t select.svH{color:var(--h);font-weight:600}.t select.svM{color:var(--m)}.t select.yes{color:var(--c);font-weight:600}
-</style></head><body><div class="shell"><nav id="sb" aria-label="Sections"></nav><div class="w">
-<div id="ovh"><h1>Security Hardening Tracker</h1><p class="sub">Tick items off, set status, owner, due date and notes. Open an item for a step-by-step guide. Click an area to filter.</p></div>
-<div id="pt"></div><div class="nb" id="nb"></div><div class="hero" id="hero"></div><div class="ovg" id="ov"></div><div class="areas" id="areas"></div><div class="tabs" id="lay"></div><div class="tabs" id="tabs"></div>
-<div class="tools"><input type="search" id="q" placeholder="Search tasks, owners, notes"><select id="fa"></select><select id="fv"></select><select id="fs"></select>
-<label><input type="checkbox" id="hd"> Hide done</label><label><input type="checkbox" id="cp"> Compact</label><button class="btn" id="open">Add item</button></div>
-<div id="list"></div><div id="tbl"></div><p class="sub" id="sv" style="margin-top:24px"></p></div></div>
-<dialog id="dg"><h2 style="margin-top:0">Add item</h2><div class="ex" style="grid-column:auto">
-<label class="f">Title<input id="nt"></label><label class="f">How to fix<textarea id="nf" rows="2"></textarea></label>
-<label>Area<select id="na"></select></label><label>Severity<select id="nv"></select></label><label>When<select id="np"></select></label></div>
-<p style="text-align:right;margin-bottom:0"><button class="btn g2" id="cx">Cancel</button> <button class="btn" id="add">Add</button></p></dialog>
-<script>
-const P=["Week 1","Weeks 2-4","Months 2-3","Ongoing"],S={todo:"Not started",doing:"In progress",blocked:"Blocked",done:"Done"},V={C:"Critical",H:"High",M:"Medium",L:"Low"},
-A={NET:"Network and load balancers",AWS:"AWS",K8S:"Kubernetes",DATA:"Datastores",DBN:"Databricks network",LOG:"Logging",END:"Devices",IAM:"Identity",SEC:"Secrets",GIT:"Git and code",CI:"CI/CD",APP:"Chat and ticketing apps",DBX:"Databricks access and data",GOV:"Governance and IR"};const NL=new Set(["NET","AWS","K8S","DATA","DBN","LOG","END"]),CL=new Set(["IAM","SEC","GIT","CI","APP","DBX","GOV"]),LY=k=>NL.has(k)?"n":CL.has(k)?"c":"a";const TABS={n:[["A","Edge: WAF and load balancers"],["B","Cloud, Kubernetes and data"],["C","Databricks network"]],a:[["A","Application 1"],["B","Application 2"],["C","Application versioning"]],c:[["A","Access, secrets and code"],["B","Apps and Databricks data"],["C","Governance and response"]]};const TB=i=>{const a=i.a;if(NL.has(a))return"n"+(a==="NET"?"A":a==="DBN"?"C":"B");if(a==="APP1")return"aA";if(a==="APP2")return"aB";if(a==="VER")return"aC";return"c"+(a==="GOV"?"C":a==="APP"||a==="DBX"?"B":"A")};const SECN={n:["Network","Edge, cloud, Kubernetes, datastores and Databricks network"],a:["Application","Application 1, Application 2 and Application versioning sheets"],c:["Controls","General security baseline: access, code, apps, Databricks data and governance"]};
-function SB(){const it=all(),c=t=>it.filter(i=>i.s!=="done"&&(!t||TB(i)[0]===t)).length,b=(t,on,f,sh,n,x)=>`<button class="sb${on?" on":""}" data-tb="${t}"><span class="fl">${f}</span><span class="sl">${sh}</span><em class="bg">${n}</em><small>${x}</small></button>`;
-return`<div class="bd0">Security tracker</div>`+b("",!st.t,"Overview","Home",c(""),c("")+" open items")+["n","a","c"].map(l=>b(l+"A",st.t[0]===l,SECN[l][0],l==="n"?"Net":l==="a"?"App":"Ctl",c(l),c(l)+" open · "+TABS[l].length+" tabs")).join("")}
-function PG(){const it=all(),s=st.t[0]||"";document.body.dataset.v=s?"s":"o";document.body.dataset.s=s;
-const cnt=(t,o)=>it.filter(i=>(!t||TB(i).startsWith(t))&&(!o||i.s!=="done")).length;
-$("ov").innerHTML=["n","a","c"].map(l=>{const tot=cnt(l),d=tot-cnt(l,1),cr=it.filter(i=>TB(i)[0]===l&&i.v==="C"&&i.s!=="done").length;return`<div class="oc"><h2>${SECN[l][0]}</h2><p class="sub">${SECN[l][1]}</p><div class="mini"><i style="width:${tot?d/tot*100:0}%"></i></div><p class="sub" style="margin:6px 0 10px">${d}/${tot} done · <b style="color:var(--c)">${cr}</b> critical open</p>${TABS[l].map(([k,n])=>`<button class="ocr" data-tb="${l+k}"><span>Tab ${k}: ${n}</span><b>${it.filter(i=>TB(i)===l+k&&i.s!=="done").length} open</b></button>`).join("")}</div>`}).join("");
-if(!s){$("pt").innerHTML="";$("nb").innerHTML="";return}
-const tot=cnt(s),d=tot-cnt(s,1);
-$("pt").innerHTML=`<h1>${SECN[s][0]}</h1><p class="sub">${SECN[s][1]}</p><div class="bar"><i style="width:${tot?d/tot*100:0}%;background:var(--ok)"></i></div><p class="sub" style="margin:6px 0 0">${d} of ${tot} done in this section</p>`;
-$("nb").innerHTML=TABS[s].map(([k,n])=>`<button class="nt${st.t===s+k?" on":""}" data-tb="${s+k}"><b>Tab ${k}</b><span>${n}</span><small>${it.filter(i=>TB(i)===s+k&&i.s!=="done").length} open</small></button>`).join("")};
-const RAW=`IAM-1|C|0|Enforce MFA everywhere|Authenticator apps or hardware keys on SSO, GitHub, AWS, Databricks, CI/CD and VPN. Avoid SMS-only.
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Security Hardening Tracker</title>
+    <meta name="claude:search" content="Interactive security hardening tracker for a software team. Lists about 85 prioritized tasks with step-by-step how-to guides across identity, secrets, Git, CI/CD, AWS, network, Databricks, Kubernetes, datastores, apps, logging, devices and governance. Each task has a status, owner, due date and notes, with filters, progress bars and the option to add items. Similar to a security checklist or project board.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --card: #fff;
+        --tx: #1b1f27;
+        --mu: #6a7383;
+        --bd: #e3e6ec;
+        --ac: #2f5bea;
+        --c: #d93a3a;
+        --h: #e8871e;
+        --m: #2f7fd9;
+        --l: #8a93a3;
+        --ok: #1f9d63;
+        --wr: #d99a1e;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px)
+      }
+
+      @media(prefers-color-scheme:dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #12151b;
+          --card: #1a1f28;
+          --tx: #e8ebf1;
+          --mu: #98a1b3;
+          --bd: #2b3240;
+          --ac: #6b8cff
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #12151b;
+        --card: #1a1f28;
+        --tx: #e8ebf1;
+        --mu: #98a1b3;
+        --bd: #2b3240;
+        --ac: #6b8cff
+      }
+
+      html,
+      body {
+        height: auto
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--tx);
+        font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif
+      }
+
+      .w {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 20px 16px 60px
+      }
+
+      h1 {
+        font-size: 22px;
+        margin: 0
+      }
+
+      .sub {
+        color: var(--mu);
+        margin: 2px 0 14px
+      }
+
+      .hero {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        padding: 16px;
+        display: grid;
+        gap: 12px
+      }
+
+      .pct {
+        font-size: 34px;
+        font-weight: 700
+      }
+
+      .bar {
+        display: flex;
+        height: 10px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--bd)
+      }
+
+      .bar i {
+        display: block
+      }
+
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 8px
+      }
+
+      .tile {
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 8px 10px;
+        color: var(--mu)
+      }
+
+      .tile b {
+        font-size: 20px;
+        display: block;
+        color: var(--tx)
+      }
+
+      .areas {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 8px;
+        margin: 14px 0
+      }
+
+      .ac {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 8px 10px;
+        cursor: pointer;
+        text-align: left;
+        color: inherit;
+        font: inherit
+      }
+
+      .ac.on {
+        border-color: var(--ac);
+        box-shadow: 0 0 0 1px var(--ac)
+      }
+
+      .mini {
+        height: 5px;
+        background: var(--bd);
+        border-radius: 3px;
+        margin-top: 6px;
+        overflow: hidden
+      }
+
+      .mini i {
+        display: block;
+        height: 100%;
+        background: var(--ok)
+      }
+
+      .tabs {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 6px 0
+      }
+
+      .tab {
+        border: 1px solid var(--bd);
+        background: var(--card);
+        color: inherit;
+        border-radius: 999px;
+        padding: 5px 12px;
+        cursor: pointer;
+        font: inherit
+      }
+
+      .tab.on {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: #fff
+      }
+
+      .tools {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 8px 0 6px
+      }
+
+      .tools input[type=search] {
+        flex: 1;
+        min-width: 160px
+      }
+
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: var(--tx);
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 6px 8px
+      }
+
+      .btn {
+        background: var(--ac);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 7px 14px;
+        cursor: pointer;
+        font: inherit
+      }
+
+      .btn.g2 {
+        background: none;
+        color: var(--tx);
+        border: 1px solid var(--bd)
+      }
+
+      .g {
+        margin-top: 18px
+      }
+
+      .g h2 {
+        font-size: 15px;
+        margin: 0 0 6px;
+        display: flex;
+        justify-content: space-between
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 28px 1fr auto 28px;
+        gap: 10px;
+        align-items: start;
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-left: 4px solid var(--l);
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 6px
+      }
+
+      .row.vC {
+        border-left-color: var(--c)
+      }
+
+      .row.vH {
+        border-left-color: var(--h)
+      }
+
+      .row.vM {
+        border-left-color: var(--m)
+      }
+
+      .row.done .tt {
+        text-decoration: line-through;
+        color: var(--mu)
+      }
+
+      .ck {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid var(--bd);
+        background: none;
+        color: #fff;
+        cursor: pointer;
+        padding: 0;
+        font-size: 13px;
+        line-height: 1
+      }
+
+      .done .ck {
+        background: var(--ok);
+        border-color: var(--ok)
+      }
+
+      .tt {
+        font-weight: 600
+      }
+
+      .cp .ff {
+        display: none
+      }
+
+      .cp .ex .ff {
+        display: block
+      }
+
+      .ff {
+        color: var(--mu);
+        font-size: 13px
+      }
+
+      .b {
+        display: inline-block;
+        font-size: 11px;
+        border: 1px solid var(--bd);
+        border-radius: 999px;
+        padding: 1px 8px;
+        margin: 5px 5px 0 0;
+        color: var(--mu)
+      }
+
+      .b.vC {
+        color: var(--c);
+        border-color: var(--c)
+      }
+
+      .b.vH {
+        color: var(--h);
+        border-color: var(--h)
+      }
+
+      .b.vM {
+        color: var(--m);
+        border-color: var(--m)
+      }
+
+      select.s {
+        font-weight: 600
+      }
+
+      select.s.doing {
+        color: var(--wr)
+      }
+
+      select.s.blocked {
+        color: var(--c)
+      }
+
+      select.s.done {
+        color: var(--ok)
+      }
+
+      .ex {
+        grid-column: 2/-1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px
+      }
+
+      .ex label {
+        font-size: 12px;
+        color: var(--mu);
+        display: grid;
+        gap: 3px
+      }
+
+      .ex .f {
+        grid-column: 1/-1
+      }
+
+      dialog {
+        background: var(--card);
+        color: var(--tx);
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        width: min(520px, 92vw)
+      }
+
+      dialog::backdrop {
+        background: #0008
+      }
+
+      @media(max-width:560px) {
+        .row {
+          grid-template-columns: 28px 1fr 28px
+        }
+
+        .row select.s {
+          grid-column: 2
+        }
+
+        .ex {
+          grid-template-columns: 1fr
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Security Hardening Tracker</h1>
+      <p class="sub">Tick items off, set status, owner, due date and notes. Open an item for a step-by-step guide. Click an area to filter.</p>
+      <div class="hero" id="hero"></div>
+      <div class="areas" id="areas"></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="tools"><input type="search" id="q" placeholder="Search tasks, owners, notes"><select id="fa"></select><select id="fv"></select><select id="fs"></select>
+        <label><input type="checkbox" id="hd"> Hide done</label><label><input type="checkbox" id="cp"> Compact</label><button class="btn" id="open">Add item</button>
+      </div>
+      <div id="list"></div>
+      <p class="sub" id="sv" style="margin-top:24px"></p>
+    </div>
+    <dialog id="dg">
+      <h2 style="margin-top:0">Add item</h2>
+      <div class="ex" style="grid-column:auto">
+        <label class="f">Title<input id="nt"></label><label class="f">How to fix<textarea id="nf" rows="2"></textarea></label>
+        <label>Area<select id="na"></select></label><label>Severity<select id="nv"></select></label><label>When<select id="np"></select></label>
+      </div>
+      <p style="text-align:right;margin-bottom:0"><button class="btn g2" id="cx">Cancel</button> <button class="btn" id="add">Add</button></p>
+    </dialog>
+    <script>
+      const P = ["Week 1", "Weeks 2-4", "Months 2-3", "Ongoing"],
+        S = {
+          todo: "Not started",
+          doing: "In progress",
+          blocked: "Blocked",
+          done: "Done"
+        },
+        V = {
+          C: "Critical",
+          H: "High",
+          M: "Medium",
+          L: "Low"
+        },
+        A = {
+          IAM: "Identity",
+          SEC: "Secrets",
+          GIT: "Git and code",
+          CI: "CI/CD",
+          AWS: "AWS",
+          NET: "Network",
+          DBX: "Databricks",
+          K8S: "Kubernetes",
+          DATA: "Datastores",
+          APP: "Chat and ticketing apps",
+          LOG: "Logging",
+          END: "Devices",
+          GOV: "Governance and IR"
+        };
+      const RAW = `IAM-1|C|0|Enforce MFA everywhere|Authenticator apps or hardware keys on SSO, GitHub, AWS, Databricks, CI/CD and VPN. Avoid SMS-only.
 IAM-2|C|0|Lock down the AWS root account|Add MFA, delete root access keys, use it only for emergencies.
 IAM-3|C|0|Remove stale accounts and trim admins|Delete ex-staff, contractor and unused users in Git, AWS, Databricks and databases. Cut admin lists to the minimum.
 IAM-4|H|1|Replace shared logins|Individual accounts for people, named service accounts with an owner.
@@ -145,130 +515,298 @@ DATA-8|H|1|Timeouts and connection limits|Server-side and app-side timeouts so s
 DATA-9|M|2|Track queries on databases|Log slow and sensitive queries and who ran them.|Enable the slow query log, pg_stat_statements or Performance Insights, and audit logging (pgaudit or MySQL audit). Send to central logs. Alert on long queries, bulk reads of PII tables and new database users. Redis: SLOWLOG. Elasticsearch: slow logs.
 DATA-10|C|0|Scan databases for PII|Know which tables and columns hold personal data and who and what can read them.|List columns named like email, phone, name, address, dob and card, then sample values in the rest. Check read replicas, snapshots, BI tools, dev copies and logs for the same data. Encrypt or mask sensitive columns and restrict access.
 APP-8|H|1|Rate limits and quotas per client|Limit requests per user, IP and API key, cap payload and page size, and return 429 with Retry-After.|Apply limits at the gateway or WAF and again in the service. Add timeouts and circuit breakers on every outbound call (Databricks, databases, payment gateway). Track 429 and timeout rates in monitoring.
-LOG-4|M|2|Trace requests end to end|Link an API request to the database and Databricks queries it triggered.|Pass a trace ID from the API into query comments and job tags. Use your tracing tool to find slow endpoints and the queries behind them.
-NET-5|C|0|WAF rules to shield open endpoints now|Until the code is fixed, block or IP-restrict the unauthenticated routes in Application findings (onboarding, chain refresh, GST) and rate limit OTP and login paths.|1) List routes from the Application findings section that lack authentication. 2) Add WAF rules that allow them only from office, VPN or known partner IPs, or block them. 3) Add rate-based rules per IP on OTP send, OTP verify and login. 4) Remove the temporary rules only after the code fix is deployed and tested.
-NET-6|H|1|Harden load balancers|HTTPS only, modern TLS, logging and restricted sources on every load balancer.|1) Redirect HTTP 80 to HTTPS 443. 2) Use a TLS 1.2 or newer security policy. 3) Turn on access logs and deletion protection. 4) Accept traffic only from CloudFront or the WAF where possible and drop invalid header fields.
-NET-7|C|0|Make internal services unreachable from outside their callers|Services such as the core service must accept traffic only from the services that call them.|1) List services with no public purpose (core service, GST, payment internals). 2) Remove them from public load balancers. 3) Allow inbound only from the calling service security group or a Kubernetes NetworkPolicy. 4) Add service-to-service authentication (signed tokens or mTLS).
-NET-8|H|1|Put the admin panel behind VPN or SSO proxy|Admin login and admin APIs should be reachable only through VPN or an identity-aware proxy.|1) Put the admin application behind VPN or an identity-aware proxy. 2) Add a WAF IP allow rule for its paths. 3) Enforce HTTPS and secure cookies at the load balancer. 4) Alert on admin logins from new locations.
-NET-9|M|2|DDoS and bot protection|Use Shield defaults, WAF bot control and caching so floods and scraping do not take services down.|1) Confirm AWS Shield Standard covers public endpoints. 2) Enable WAF bot control on login, OTP and booking paths. 3) Cache static content in CloudFront. 4) Set alarms on request rate and 5xx errors.
-DBN-1|C|0|IP access lists on workspace and account console|Allow only office, VPN and CI IP ranges to the workspace, the API and the account console.|1) Collect the ranges you need. 2) Create allow lists for the workspace and the account console. 3) Test from an allowed and a blocked network. 4) Document an emergency access path.
-DBN-2|H|1|PrivateLink for front end and back end|Keep user and compute traffic on private paths instead of the public internet.|1) Create front-end (users and API) and back-end (compute to control plane) private endpoints. 2) Register them in the account console and attach them to the workspace. 3) Then block public access. 4) Test notebooks, jobs and the REST API.
-DBN-3|H|1|Customer-managed VPC with tight security groups|Run compute in your own VPC allowing only the traffic it needs.|1) Move workspaces to a customer-managed VPC. 2) Allow cluster-to-cluster traffic and required Databricks endpoints only. 3) Remove open inbound rules. 4) Use private subnets.
-DBN-4|H|1|Restrict egress from compute|Stop notebooks and jobs sending data to arbitrary internet destinations.|1) Route outbound traffic through a firewall or NAT with a domain allowlist. 2) Allow package mirrors, your data sources and Databricks endpoints. 3) Block everything else. 4) For serverless, set a network policy with allowed destinations.
-DBN-5|H|1|Lock storage to the VPC|S3 buckets behind Databricks must not be reachable from the internet.|1) Use VPC gateway endpoints for S3. 2) Add bucket policies that allow access only through the endpoint and the Databricks roles. 3) Block public access on those buckets. 4) Review cross-account role trust policies.
-DBN-6|M|2|Network flow monitoring|Watch traffic from Databricks compute to spot data leaving unexpectedly.|1) Enable VPC flow logs on the Databricks VPC. 2) Send them to central logging. 3) Alert on large outbound transfers and new destinations. 4) Review monthly.
-REG-1|H|0|Make public images private and scan layers|Inventory shows public ECR or DockerHub images for Communication, Whitelabel Web, LiveTable UI, Discovery, Sitemap, Finance and Whitelist Utility.|1) Make each repository private. 2) Scan image history with trivy or trufflehog for secrets and config. 3) Rotate anything found. 4) Rebuild images without secrets and use build-time secret mounts.
-REG-2|C|0|Upgrade Admin runtime (Node 6.11.0)|Marked vulnerable. Node 6 is far past end of life. Registry visibility is Not Sure.|1) Check whether the Admin image is public and make it private. 2) Upgrade to a supported Node LTS in steps with tests. 3) Update dependencies and re-run the audit. 4) Redeploy and delete the old image.
-REG-3|H|1|Upgrade Whitelabel Web (Node 18.17.0)|Marked vulnerable with a public image. Node 18 is past end of life as far as I know.|1) Upgrade to a supported LTS. 2) Update dependencies and re-run the audit. 3) Rebuild and redeploy. 4) Make the image private.
-REG-4|H|1|Fix LiveTable UI (Node 24.19.2)|Marked vulnerable with a public image. The runtime is current, so look at dependencies and the image.|1) Run an image and dependency scan. 2) Update to the latest Node 24 patch. 3) Fix or replace flagged packages. 4) Make the image private.
-REG-5|H|1|Fix Finance (Node 24.22.1)|Marked vulnerable with a public image, and it handles finance data.|1) Run an image and dependency scan. 2) Update Node and fix flagged packages. 3) Make the image private. 4) Review its access controls.
-REG-6|H|1|Upgrade Whitelist Utility (Node 20)|Marked vulnerable with a public image. Node 20 is past end of life as far as I know.|1) Upgrade to a supported LTS. 2) Update dependencies and re-run the audit. 3) Rebuild and redeploy. 4) Make the image private.
-REG-7|M|2|Fill the unknowns in the inventory|Android app (JDK 17) vulnerability is Not Sure, Admin registry is Not Sure, and Web Order Dining has no registry answer.|1) Run dependency and static scans on the Android app. 2) Check registry visibility for Admin and Web Order Dining. 3) Update the inventory. 4) Track any new findings.
-REG-8|M|2|Standardize runtimes|Apps run Node 6, 18, 20, 22, 24 and 26, which makes patching hard.|1) Pick a supported LTS target. 2) Move apps in batches. 3) Pin the version in each Dockerfile and in CI. 4) Track upgrades monthly.
-FND-1|C|0|Missing auth on bank detail updates|POST /api/v1/onboarding/bank-details and /deals: anonymous callers can change stored bank details with a valid onboarding ID. Ref: api.php|1) Add authentication middleware. 2) Check the onboarding record belongs to the caller before any write. 3) Add a test that fails for anonymous and other users.
-FND-2|C|0|Missing auth on menu and image deletes|DELETE /api/v1/onboarding/menu and /image: anonymous callers can delete menu or gallery records with valid IDs. Ref: api.php|1) Add authentication middleware. 2) Check ownership of the record. 3) Add tests for anonymous and cross-user calls.
-FND-3|C|0|Cross-restaurant bulk booking updates|POST /api/restaurants/{restaurant}/bookings/bulk-update: booking IDs are fetched globally, so a user with booking-edit permission can change another restaurant’s bookings. Ref: BookingController.php|1) Scope the query to the restaurant in the URL. 2) Reject any ID outside it. 3) Add a cross-restaurant test.
-FND-4|C|0|Weak OTP controls|OTP send and verify (web and mobile): selected accounts get a fixed OTP in production, and generating a new code resets the verification counter. No IP-based throttling found. Ref: User.php|1) Keep the attempt counter across new codes. 2) Add IP and account rate limits. 3) Verify limits at the WAF. 4) Review the fixed-OTP exception (see FND-5).
-FND-5|C|0|Hardcoded OTP for selected accounts|Selected phone-number patterns get a fixed OTP in production. One number was requested for Google verification. Ref: User.php|1) Limit the fixed OTP to a single reviewed test account behind a config flag. 2) Document the exception, owner and expiry. 3) Remove pattern-based fixed OTPs.
-FND-6|H|1|Session cookie missing Secure flag|The admin login session cookie lacks the Secure flag and could be sent over HTTP. Ref: session.php|1) Set secure to true, and add HttpOnly and SameSite. 2) Redirect HTTP to HTTPS. 3) Check the cookie in the browser.
-FND-7|H|1|Public chain synchronization|POST /chains/{chain}/refresh-restaurants sits outside authentication middleware.|1) Move the route inside authentication. 2) Require an admin permission. 3) Add a test.
-FND-8|C|0|Onboarding details readable by other users|GET /api/v1/onboarding/get-pending-onboarding-restaurants/{restId}: a logged-in user can read another user’s onboarding record. Ref: NewRestaurantOnboardingService.php|1) Check the record belongs to the caller or the caller has reviewer permission. 2) Avoid guessable IDs where possible. 3) Add a cross-user test.
-FND-9|C|0|Unauthorized onboarding status changes|POST /api/v1/onboarding/submit: a logged-in user can set another record to approved or completed without reviewer permission. Ref: RestaurantOnboardingController.php updateStatus()|1) Require a reviewer permission for status changes. 2) Check ownership for submits. 3) Log every status change.
-FND-10|C|0|Users can promote their own role|PUT /api/restaurants/{restaurant}/users/{user}: users can update themselves and select any role. Ref: UserService.php update()|1) Require a separate permission to change roles. 2) Block changing your own role. 3) Add tests and audit role changes.
-FND-11|H|1|Payment links can use another restaurant’s booking|POST /api/restaurants/{restaurant}/payment-links/create: another restaurant’s booking ID can be supplied, and its customer name and phone are used. Ref: PaymentLinksController.php createAndSendLink()|1) Check the booking belongs to the restaurant in the URL. 2) Reject otherwise. 3) Add a cross-restaurant test.
-FND-12|H|1|Notification registration lacks ownership checks|POST /api/notification/{user}/allowed: a user can register their device against another user’s ID and receive that user’s notifications. Ref: UserController.php SaveNotificationToken()|1) Use the authenticated user’s ID and ignore the ID in the URL. 2) Add a test. 3) Review existing tokens for mismatches.
-FND-13|C|0|Hardcoded JWT secret|The signing secret is committed in source, so anyone holding it can forge tokens. Ref: apps/api-service/src/auth/constants.ts|1) Create a new secret in a secret manager. 2) Deploy it. 3) Invalidate all existing tokens. 4) Remove the old value from the code.
-FND-14|C|0|Committed private keys|Bank private keys are tracked in Git and bundled into builds. Already rotated; confirm removal from repo, history and images. Ref: key2025.pem, yes-bank.key in core-service|1) Confirm the bank revoked the old keys. 2) Remove the files from Git and from build output. 3) Load keys at runtime from a secret manager. 4) Scan images for the old files.|doing
-FND-15|H|1|Login OTP bypass via direct API call|POST /auth/login issued a session with valid email and password without OTP. Resolved. Ref: auth.controller.ts|1) Re-test that login without OTP is refused. 2) Add an automated test.|done
-FND-16|H|1|Escalation to superadmin|PUT /permissions/:id let write:permissions change a value to superadmin. Resolved. Ref: permissions.service.ts|1) Re-test the escalation path. 2) Add an automated test and audit permission changes.|done
-FND-17|H|1|Unauthenticated GST operations|Core service /gst/*: no authentication, so anyone who can reach the core service can run invoice operations. Ref: gst.controller.ts|1) Add authentication and authorization to the controller. 2) Restrict network access to the core service (see NET-7). 3) Add tests.
-FND-18|H|1|Vulnerable production dependencies|Audit reported 209 advisories: 10 critical, 100 high, 78 moderate, 21 low.|1) Apply safe upgrades first. 2) Upgrade or replace packages with critical and high advisories. 3) Add dependency scanning to CI. 4) Re-run the audit and record the count.`;
-const HOW={"IAM-1":"1) In your SSO or identity provider, require MFA for all users and prefer authenticator apps or hardware keys. 2) Turn on enforced MFA in the GitHub org, AWS IAM Identity Center, Databricks and the VPN. 3) Export a user list per platform and chase anyone without MFA. 4) Disable SMS where an alternative exists.","IAM-2":"1) Sign in as root and add an authenticator or hardware MFA device. 2) On the Security credentials page, delete any root access keys. 3) Set a strong unique password kept in the team vault. 4) Use admin users or SSO roles for daily work and add an alarm on root sign-in.","IAM-3":"1) Export users from Git, AWS (IAM credential report), Databricks and each database. 2) Compare with the HR list of current staff and contractors. 3) Disable first, then delete after a week if nobody objects. 4) List admins per platform and remove anyone who does not need it.","IAM-4":"1) Find shared logins by asking teams and searching vaults. 2) Create one account per person and one named service account per app. 3) Rotate the shared password, then retire it. 4) Record an owner for each service account.","IAM-5":"1) Make the identity provider the source of truth for joiners and leavers. 2) Enable SCIM or SSO provisioning for GitHub, Databricks and other tools. 3) Add a leaver checklist for tools outside SSO (databases, AWS keys). 4) Test with a dummy account.","IAM-6":"1) Each quarter export admin and write access lists for Git, AWS, Databricks and production databases. 2) Send each list to its owner to confirm or remove. 3) Remove unconfirmed access after a deadline. 4) Keep the signed-off lists as evidence.","SEC-1":"1) Install gitleaks and run it on a full clone of each repo with all history. 2) Enable GitHub secret scanning for the whole organization. 3) Triage findings as real, test or false positive. 4) Record each real finding for rotation under SEC-2.","SEC-2":"1) For each real secret, create a new one first. 2) Update the apps that use it and deploy. 3) Revoke the old secret. 4) Check the provider logs for use of the old one during the exposure window.","SEC-3":"1) Create the secret in AWS Secrets Manager or SSM Parameter Store. 2) Give each service an IAM role that can read only its own secrets. 3) Change the app to read the secret at startup. 4) Delete it from code, .env files and CI variables.","SEC-4":"1) Add gitleaks as a pre-commit hook for all developers. 2) Add the same scan as a required CI check. 3) Record the date each secret was last rotated and set a reminder. 4) Review the secret list every quarter.","GIT-1":"1) In org settings, list repos by visibility. 2) Check each public repo for internal code or credentials. 3) Make mistaken ones private and rotate anything found. 4) Restrict who can change repo visibility.","GIT-2":"1) In Settings, Branches (or Rulesets), add a rule for main and release branches. 2) Require pull requests, at least one review and passing status checks. 3) Block force pushes and deletions. 4) Apply the same ruleset org-wide.","GIT-3":"1) List repo access and org owners. 2) Create a team per squad and grant access to teams only. 3) Set the default org permission to read or none. 4) Cut owners to two or three people.","GIT-4":"1) List personal access tokens and apps with org access. 2) Replace broad tokens with fine-grained tokens or a GitHub App. 3) Use per-repo deploy keys for servers. 4) Revoke old tokens and require expiry on new ones.","GIT-5":"1) Turn on Dependabot alerts and updates for all repos. 2) Or add Snyk to CI for Maven or Gradle, pip and npm. 3) Fail builds on Critical findings. 4) Review alerts weekly.","GIT-6":"1) Enable CodeQL default setup, or add Semgrep to CI. 2) Make the scan a required status check. 3) Triage existing findings by severity. 4) Fix injection and authentication findings first.","GIT-7":"1) Create a CODEOWNERS file listing auth, payments and infrastructure paths. 2) Assign a team to each path. 3) Turn on Require review from code owners in the branch rules. 4) Update the file when teams change.","CI-1":"1) Create an IAM OIDC identity provider for your CI. 2) Create a role trusted only for the repo and branch that deploys. 3) Change the pipeline to assume the role. 4) Delete the stored AWS keys.","CI-2":"1) List secrets per pipeline and remove the ones it does not use. 2) Use environments with required approvers for production. 3) Allow production deploys only from the protected branch. 4) Remove production credentials from laptops.","CI-3":"1) Pin each third-party action to a full commit hash. 2) Review it before upgrading. 3) Add Trivy or ECR scanning to the image build. 4) Fail the build on Critical findings.","AWS-1":"1) List Route 53 records, load balancers, public IPs and open security groups. 2) List S3 buckets with public access. 3) Scan your public IPs and domains from outside (nmap or an external scanner). 4) Record each public item with an owner and remove what nobody owns.","AWS-2":"1) In the S3 console, open Block Public Access settings for this account. 2) Turn on all four blocks. 3) For buckets that need public content, serve them through CloudFront. 4) Repeat in every account.","AWS-3":"1) List security group rules open to 0.0.0.0/0 on ports 22, 3389 and database ports. 2) Replace them with your VPN range or Session Manager. 3) Remove the rule. 4) Add an AWS Config rule to catch it again.","AWS-4":"1) Create a multi-region CloudTrail writing to a locked-down bucket. 2) Enable GuardDuty, Security Hub and AWS Config in every account and region. 3) Send findings to a channel. 4) Assign someone to review them.","AWS-5":"1) Generate the IAM credential report and find old access keys. 2) Run IAM Access Analyzer. 3) Replace wildcard (*) policies with specific actions and resources. 4) Replace long-lived keys with roles.","AWS-6":"1) Turn on default encryption for S3 and EBS. 2) Enable encryption on RDS (existing databases need a snapshot restore). 3) Enforce HTTPS-only with bucket policies and load balancer listeners. 4) Check with AWS Config rules.","AWS-7":"1) In the billing console, create a monthly budget with email alerts. 2) Add anomaly detection in Cost Explorer. 3) Alert on spend in regions you do not use. 4) Investigate any spike the same day.","NET-1":"1) Move databases and internal services into private subnets with no public IP. 2) Allow inbound only from the app security group on the needed port. 3) Use a NAT or VPC endpoints for outbound access. 4) Test that the database is not reachable from the internet.","NET-2":"1) Attach AWS WAF to your load balancer or API gateway. 2) Start with managed rule groups in count mode, then block. 3) Add rate-based rules per IP. 4) Review blocked and counted requests weekly.","NET-3":"1) List internal tools and dashboards reachable from the internet. 2) Put each behind a VPN, SSO proxy or zero-trust tool. 3) Close the public listener. 4) Confirm access from outside the VPN fails.","NET-4":"1) Check certificates and enable automatic renewal. 2) Disable TLS 1.0 and 1.1 on load balancers. 3) Limit outbound security group rules to required destinations. 4) Delete DNS records that point at removed services.","DBX-1":"1) In the account console, configure SSO with your identity provider and require MFA there. 2) Disable local password login. 3) Set up SCIM provisioning for users and groups. 4) Test that removing a user in the identity provider removes access.","DBX-2":"1) In workspace settings, Access tokens, list all tokens. 2) Revoke unused and old ones. 3) Set a maximum token lifetime and limit who can create tokens. 4) Move automation to OAuth M2M service principals.","DBX-3":"1) In the account console, list account admins and workspace admins. 2) Keep two or three per level. 3) Replace the rest with group grants. 4) Re-check every quarter.","DBX-4":"1) Export or search notebooks, jobs and cluster environment variables for keys and passwords. 2) Create secret scopes and move the values there. 3) Restrict READ on each scope to the groups that need it. 4) Rotate every value that was in plain text.","DBX-5":"1) In workspace settings, IP access lists: allow only office, VPN and CI ranges. 2) Plan PrivateLink and a customer-managed VPC. 3) Restrict outbound traffic from compute. 4) Test access from a blocked network.","DBX-6":"1) Confirm the workspace uses Unity Catalog and plan migration for legacy tables. 2) Create groups per role and grant to groups at catalog or schema level. 3) Remove direct user grants. 4) Replace mounts with external locations.","DBX-7":"1) Tag PII columns. 2) Create a masking function (for example show only the last four digits to non-privileged groups). 3) Apply it with ALTER TABLE ... SET MASK, or use row filters for row-level rules. 4) Test as a user who is not in the privileged group.","DBX-8":"1) In Admin settings, Compute, Policies, create a policy that limits node types, sets auto-termination and fixes the runtime. 2) Make it the default for non-admins. 3) Allow init scripts and libraries only from approved sources. 4) Remove the ability to create unrestricted clusters.","DBX-9":"1) Create a service principal per job group. 2) Set each job to run as that principal. 3) Deploy jobs from CI with Databricks Asset Bundles. 4) Remove edit rights on production jobs from individuals.","DBX-10":"1) Enable system tables and audit logs. 2) Query system.access.audit for token creation, admin changes and secret access. 3) Send the events to your central logging. 4) Create alerts for the high-risk events.","DBX-11":"1) List Delta Sharing shares and recipients and remove stale ones. 2) List external locations and storage credentials. 3) Limit who can create warehouses and download results. 4) Alert on large exports in the audit log.","K8S-1":"1) Confirm the API server endpoint is private or limited to known IP ranges. 2) Check that the dashboard is not exposed. 3) List cluster-admin bindings and remove individuals. 4) Use namespace-scoped roles for people and services.","K8S-2":"1) Search ConfigMaps and manifests for passwords and keys. 2) Move them to AWS Secrets Manager with the external secrets operator, or use sealed secrets. 3) Enable envelope encryption of secrets at rest. 4) Rotate anything that was stored in plain text.","K8S-3":"1) Set runAsNonRoot, readOnlyRootFilesystem and drop all capabilities in pod specs. 2) Enforce Pod Security Standards at namespace level. 3) Add a default-deny NetworkPolicy per namespace. 4) Add explicit allows between services.","K8S-4":"1) Use minimal base images and pull from a private registry. 2) Scan images on build and on a schedule. 3) Plan node and cluster upgrades each quarter. 4) Set resource limits on every workload.","DATA-1":"1) Check security groups and service types for Elasticsearch and Redis and remove public access. 2) Turn on authentication and TLS on both. 3) Test from outside your network that the ports are closed. 4) Rotate credentials if either was ever exposed.","DATA-2":"1) List backup jobs and where they are stored. 2) Keep a copy in a separate account with restricted access. 3) Restore one backup to a test environment and check the data. 4) Record the restore time and repeat quarterly.","DATA-3":"1) Enable the security features: authentication, TLS and roles. 2) Create a role per service limited to its indices. 3) Remove the built-in superuser from application configs. 4) Test that a service cannot read another service’s index.","DATA-4":"1) Set ACLs or requirepass and bind to a private interface. 2) Create a limited user per app. 3) Disable or rename CONFIG, FLUSHALL and FLUSHDB for app users. 4) Test with a client that has no password.","DATA-5":"1) List database users and what each can do. 2) Create one user per service with only the needed privileges. 3) Remove shared and root credentials from apps. 4) Rotate the passwords that were shared.","DATA-6":"1) Make a data inventory of PII, payment and internal data with owners. 2) Set retention limits and delete beyond them. 3) Use masked or synthetic data in dev and staging. 4) Check that no dev copy holds real PII.","DATA-7":"1) Find where card data enters and where it is stored. 2) Move card entry to the payment gateway’s hosted fields or page. 3) Confirm card numbers never reach your logs or database. 4) Complete the matching self-assessment questionnaire.","APP-1":"1) List endpoints that take an ID. 2) For each, call it as user A with user B’s ID and confirm it fails. 3) Enforce ownership checks in shared middleware. 4) Add the tests to CI.","APP-2":"1) Test that a user cannot join or read a conversation they are not part of. 2) Check authentication when the WebSocket connects and on each message. 3) Check attachment URLs are not guessable or public. 4) Validate file type and size on upload.","APP-3":"1) Calculate price and quantity on the server only. 2) Check order and ticket reads against the owner. 3) Make tickets and QR codes single-use with server-side state. 4) Rate limit booking by user and IP.","APP-4":"1) Use parameterized queries everywhere. 2) Validate input types and lengths at the edge. 3) For features that fetch URLs, allow only approved hosts and block internal IP ranges. 4) Add static analysis rules for injection.","APP-5":"1) Add per-user and per-IP limits on login, OTP and booking. 2) Lock or slow accounts after repeated failures. 3) Add bot protection on public forms. 4) Alert on spikes.","APP-6":"1) Use short access token expiry with refresh tokens. 2) Keep signing keys in a secret manager and rotate them. 3) Accept only the expected algorithm and check issuer and audience. 4) Invalidate sessions on password change.","APP-7":"1) Choose a tester and define scope: public apps and APIs. 2) Share a test environment with realistic data. 3) Fix findings by severity. 4) Re-test the fixes.","LOG-1":"1) Send application, AWS, Git and Databricks logs to one place. 2) Write alerts for new-location logins, privilege changes, mass downloads and failed-login spikes. 3) Send them to a channel someone watches. 4) Review noisy alerts monthly.","LOG-2":"1) Search logs for emails, tokens, card numbers and passwords. 2) Add log filters that redact them. 3) Remove stack traces from API responses. 4) Purge streams that held secrets.","LOG-3":"1) Send audit logs to a separate, write-restricted account. 2) Set a retention period. 3) Turn on log file validation in CloudTrail. 4) Route Critical alerts to the on-call person.","END-1":"1) Enforce disk encryption, automatic updates and screen lock with device management. 2) Install endpoint protection. 3) Report devices that fail the baseline. 4) Block unmanaged devices from production tools.","END-2":"1) Write a one-page list of steps for a lost device. 2) Enable remote lock and wipe. 3) Tell staff to report loss at once. 4) Revoke the device’s sessions and tokens.","END-3":"1) Run a short training for all staff. 2) Run a simulated phishing test. 3) Add a report button or mailbox. 4) Repeat twice a year.","GOV-1":"1) List repos, cloud accounts, domains, clusters, databases and SaaS tools. 2) Add an owner and a data sensitivity level to each. 3) Keep it in one shared sheet. 4) Review it quarterly.","IR-1":"1) List who to call and how to reach them out of hours. 2) Write the steps to isolate a system, rotate keys and revoke tokens in AWS, Git and Databricks. 3) Add who talks to customers and leadership. 4) Keep it to one page.","IR-2":"1) Pick a scenario such as a leaked AWS key. 2) Walk through it with the team using the runbook. 3) Note what was unclear or slow. 4) Update the runbook.","GOV-2":"1) Set a monthly patch day for servers, images and dependencies. 2) Agree deadlines: Critical in days, High in weeks. 3) Track findings with an owner and due date. 4) Report overdue ones weekly.","GOV-3":"1) List vendors that hold company or customer data. 2) Ask for their security report or certification. 3) Record what data each can access. 4) Write short security policies and decide on ISO 27001 or SOC 2."};
-const base=RAW.split("\n").map(l=>{const[id,v,p,t,f,w,s0]=l.split("|"),k=id.split("-")[0];return{id,a:id==="DBX-5"?"DBN":k==="IR"?"GOV":k,v,p:+p,t,f,k:w||HOW[id],s:s0}});
-const FX=Object.fromEntries(base.map(i=>[i.id,i.k]));
-const A1=`C|Missing authentication and ownership checks on bank updates|POST /api/v1/onboarding/bank-details, /deals|Anonymous callers could modify stored bank details using a valid onboarding ID.|api.php||FND-1
-C|Missing authentication and ownership checks on deletions|DELETE /api/v1/onboarding/menu and /image|Anonymous callers could delete menu or gallery records using valid IDs.|api.php||FND-2
-C|Missing restaurant ownership checks in bulk booking updates|POST /api/restaurants/{restaurant}/bookings/bulk-update|Booking IDs are retrieved globally; users with booking-edit permission could modify another restaurant’s bookings.|BookingController.php||FND-3
-C|Weak OTP security controls|POST /api/auth/otp/send and /verify; mobile equivalents|Selected accounts receive a fixed OTP even in production. Account-level sending limits and six verification attempts per generated code exist, but generating a new code resets the verification counter. No explicit IP-based throttling was found on the routes; infrastructure limits remain unverified.|User.php|Fixed OTP for one mobile number requested by Kislay Kumar for Google verification|FND-4
-C|Hardcoded OTP for selected accounts|OTP generation in app/Models/User.php|Selected phone-number patterns receive a fixed OTP even in production.|User.php|Fixed OTP for one mobile number requested by Kislay Kumar for Google verification|FND-5
-H|Session cookie missing Secure flag|Admin login session cookie|The login session cookie lacks the Secure flag, so it could be sent over an unencrypted HTTP connection and potentially intercepted.|session.php||FND-6
-H|Public chain synchronization|POST /chains/{chain}/refresh-restaurants|The refresh route remains outside authentication middleware|||FND-7
-C|Missing ownership checks on onboarding details|GET /api/v1/onboarding/get-pending-onboarding-restaurants/{restId}|A logged-in user could read another user’s onboarding details by supplying its record ID.|NewRestaurantOnboardingService.php getPendingNewRestaurantOnboarding()||FND-8
-C|Unauthorized onboarding status changes|POST /api/v1/onboarding/submit|A logged-in user could change another record’s status to approved or completed without reviewer permission.|RestaurantOnboardingController.php updateStatus()||FND-9
-C|Users can promote their own role|PUT /api/restaurants/{restaurant}/users/{user}|Users can update their own account and select any role, without separate authorization to change roles.|UserService.php update()||FND-10
-H|Payment links can use another restaurant’s booking|POST /api/restaurants/{restaurant}/payment-links/create|A logged-in restaurant user could supply another restaurant’s booking ID. The system then uses that booking’s customer name and phone number for a payment request without checking ownership.|PaymentLinksController.php createAndSendLink()||FND-11
-H|Notification registration lacks user ownership checks|POST /api/notification/{user}/allowed|A logged-in user could register their own device against another user’s ID and potentially receive notifications intended for that user.|UserController.php SaveNotificationToken()||FND-12`;
-const A2=`C|Hardcoded JWT secret|All JWT-protected endpoints|The signing secret is committed in source code. Anyone possessing it can forge authentication tokens. Rotate it, invalidate existing tokens, and store the replacement securely.|apps/api-service/src/auth/constants.ts||FND-13
-C|Committed private keys|Bank TLS authentication and PDF signing|Bank private keys are tracked in Git and bundled into builds. Rotate deployed keys and supply replacements securely at runtime.|apps/core-service/src/modules/pdf-files/assets/key2025.pem; apps/core-service/src/assets/certs/yes-bank.key|Already Rotated|FND-14|doing
-H|Existing login OTP can be bypassed|POST /auth/login|The implemented UI requires OTP verification, but calling the login endpoint directly with valid email and password issues a session without OTP.|apps/api-service/src/auth/auth.controller.ts|Resolved|FND-15|done
-H|Escalation to superadmin|PUT /permissions/:id|A caller with write:permissions, can change an assigned permission’s value to superadmin.|apps/api-service/src/permissions/permissions.service.ts|Resolved|FND-16|done
-H|Unauthenticated GST operations|Core service /gst/*|GST endpoints lack authentication. Anyone able to reach the internal core service can invoke invoice operations.|apps/core-service/src/modules/gst/gst.controller.ts||FND-17
-H|Vulnerable production dependencies|Whole Service|The audit reported 209 advisories: 10 critical, 100 high, 78 moderate, and 21 low.|audit||FND-18`;
-const VR=`Communication|Go|1.25|No|Yes|REG-1
-EazyDiner Frontend|Node|26.14.0|No|No|
-Whitelabel Web|Node|18.17.0|Yes|Yes|REG-3
-LiveTable UI|Node|24.19.2|Yes|Yes|REG-4
-Discovery|Node|22.23.5|No|Yes|REG-1
-Admin|Node|6.11.0|Yes|Not Sure|REG-2
-Sitemap|Node|18.14.0|No|Yes|REG-1
-App (Android)|JDK|17|Not Sure|NA|REG-7
-Finance|Node|24.22.1|Yes|Yes|REG-5
-ChatApp Frontend|Node|26.14.0|No|No|
-ChatApp Backend|Node|26.14.0|No|No|
-Payments Microservice|Node|26.14.0|No|No|
-Events|Node|26.14.0|No|No|
-Location Data|Node|26.14.0|No|No|
-Dining Frontend|Node|26.14.0|No|No|
-Analytics Engine|Node|26.14.0|No|No|
-Web Order Dining|Node|26.14.1|No||REG-7
-PayEazy Transaction Checker|Node|26.13.0|No|No|
-Whitelist Utility|Node|20|Yes|Yes|REG-6`;
-const mk=(tx,a,pre)=>tx.split("\n").map((l,n)=>{const[v,t,ep,f,rf,sn,fx,s]=l.split("|");return{id:pre+"-"+(n+1),a,v,p:0,t,f,ep,rf,sn,k:FX[fx],s:s||"todo"}});
-base.push(...mk(A1,"APP1","A1"),...mk(A2,"APP2","A2"),...VR.split("\n").map((l,n)=>{const[t,lg,vr,vu,pb,fx]=l.split("|");return{id:"V-"+(n+1),a:"VER",v:vu==="Yes"?"H":vu==="No"?"L":"M",p:0,t,f:"",lg,vr,vu,pb,k:FX[fx],s:vu!=="No"||pb!=="No"?"todo":"done"}}));
-let ov={},st={l:"",t:"",ph:-1,q:"",a:"",v:"",s:"",hd:0},open=new Set(),db=null,cd=null;
-try{ov=JSON.parse(localStorage.getItem("sec-ov")||"{}")}catch(e){}
-const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const opt=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}"${k===v?" selected":""}>${x}</option>`).join("");
-function all(){const x=base.map(i=>({...i,...(ov[i.id]||{}),x:0,c:0}));Object.keys(ov).forEach(id=>{const o=ov[id];if(o&&o.c)x.push({id,...o})});return x.filter(i=>!i.x&&i.a!=="FND"&&i.a!=="REG").map(i=>({...i,s:S[i.s]?i.s:"todo"}))}
-function upd(id,k,v,r){ov[id]={...(ov[id]||{}),[k]:v};try{if(db)db.doc("items/"+id).set(ov[id]);else localStorage.setItem("sec-ov",JSON.stringify(ov))}catch(e){}r===0?stats():render()}
-function pass(i){return(!st.t||TB(i)===st.t)&&(st.ph<0||i.p===st.ph)&&(!st.a||i.a===st.a)&&(!st.v||i.v===st.v)&&(!st.s||i.s===st.s)&&!(st.hd&&i.s==="done")&&(!st.q||(i.id+i.t+i.f+(i.o||"")+(i.n||"")).toLowerCase().includes(st.q))}
-function stats(){const it=all(),tot=it.length||1,c={todo:0,doing:0,blocked:0,done:0};it.forEach(i=>c[i.s]++);
-const cr=it.filter(i=>i.v==="C"&&i.s!=="done").length;
-$("hero").innerHTML=`<div style="display:flex;align-items:baseline;gap:10px"><span class="pct">${Math.round(c.done/tot*100)}%</span><span class="sub" style="margin:0">of ${it.length} items done</span></div><div class="bar"><i style="width:${c.done/tot*100}%;background:var(--ok)"></i><i style="width:${c.doing/tot*100}%;background:var(--wr)"></i><i style="width:${c.blocked/tot*100}%;background:var(--c)"></i></div><div class="tiles"><div class="tile"><b style="color:var(--c)">${cr}</b>Critical open</div><div class="tile"><b>${c.todo}</b>Not started</div><div class="tile"><b>${c.doing}</b>In progress</div><div class="tile"><b>${c.blocked}</b>Blocked</div></div>`;
-$("areas").innerHTML=Object.entries(A).filter(([k])=>!st.t||it.some(i=>i.a===k&&TB(i)===st.t)).map(([k,n])=>{const a=it.filter(i=>i.a===k),d=a.filter(i=>i.s==="done").length,o=a.filter(i=>i.v==="C"&&i.s!=="done").length;return`<button class="ac${st.a===k?" on":""}" data-area="${k}"><b>${n}</b><div class="sub" style="margin:0;font-size:12px">${d}/${a.length} done${o?" · "+o+" critical open":""}</div><div class="mini"><i style="width:${a.length?d/a.length*100:0}%"></i></div></button>`}).join("");
-$("sb").innerHTML=SB();PG();$("lay").innerHTML=[["All layers",""],["Network level","n"],["Application level","a"]].map(([n,l])=>`<button class="tab${st.l===l?" on":""}" data-ly="${l}">${n} (${all().filter(x=>x.s!=="done"&&(!l||LY(x.a)===l)).length} open)</button>`).join("");$("tabs").innerHTML=[["All",-1],...P.map((n,i)=>[n,i])].map(([n,i])=>`<button class="tab${st.ph===i?" on":""}" data-ph="${i}">${n} (${it.filter(x=>x.s!=="done"&&(i<0||x.p===i)).length} open)</button>`).join("")}
-const row=i=>{const id=esc(i.id),op=open.has(i.id);return`<div class="row v${i.v} ${i.s}"><button class="ck" data-tog="${id}" aria-label="Mark done">${i.s==="done"?"✓":""}</button><div><div class="tt">${esc(i.t)}</div><div class="ff">${esc(i.f)}</div><span class="b v${i.v}">${V[i.v]}</span>${LY(i.a)==="a"?"":`<span class="b">${P[i.p]}</span>`}<span class="b">${id}</span>${i.k?'<span class="b">How-to inside</span>':""}${i.c?'<span class="b">Added</span>':""}${i.o?`<span class="b">${esc(i.o)}</span>`:""}${i.d?`<span class="b">Due ${esc(i.d)}</span>`:""}</div><select class="s ${i.s}" data-f="s" data-id="${id}">${opt(S,i.s)}</select><button class="ck" style="border:0;color:var(--mu)" data-ex="${id}" aria-label="Details">${op?"▴":"▾"}</button>${op?`<div class="ex">${i.k?`<div class="f ff"><b>How to:</b><br>${esc(i.k).replace(/ (\d\) )/g,"<br>$1")}</div>`:""}<label>Owner<input data-f="o" data-id="${id}" value="${esc(i.o)}" placeholder="Name"></label><label>Due date<input type="date" data-f="d" data-id="${id}" value="${esc(i.d)}"></label><label class="f">Notes<textarea rows="2" data-f="n" data-id="${id}">${esc(i.n)}</textarea></label>${i.c?`<button class="btn g2" data-del="${id}">${cd===i.id?"Click again to confirm delete":"Delete this item"}</button>`:'<span class="f ff">Built-in item. It can be edited but not deleted.</span>'}</div>`:""}</div>`};
-function list(){const it=all().filter(pass);let h="",ls="";Object.entries(A).forEach(([k,n])=>{const g=it.filter(i=>i.a===k).sort((a,b)=>"CHML".indexOf(a.v)-"CHML".indexOf(b.v));if(!g.length)return;const l=LY(k);if(l!==ls&&!st.t){ls=l;h+=`<h2 class="ly">${l==="n"?"Network level":"Application level"}</h2>`}h+=`<div class="g"><h2><span>${n}</span><span class="sub" style="margin:0;font-weight:400">${g.filter(i=>i.s==="done").length}/${g.length} done</span></h2>${g.map(row).join("")}</div>`});$("list").innerHTML=(h||'<p class="sub">No items match these filters.</p>')}
-function TBL(){const m={aA:"APP1",aB:"APP2",aC:"VER"}[st.t],el=$("tbl");if(!m){el.innerHTML="";return}
-const ver=m==="VER",hd=ver?["Applications","Language/Framework","Version","Vulnerable","Public ECR/DockerHub"]:["Issue","Layer","Severity","Affected endpoint or flow","Description","References","Notes"],it=all().filter(i=>i.a===m);
-const ce=(i,f,v)=>`<td contenteditable="true" spellcheck="false" data-ce="${f}" data-id="${esc(i.id)}">${esc(v)}</td>`;
-const dd=(i,f,o,v,k)=>`<td><select class="${k||""}" data-f="${f}" data-id="${esc(i.id)}">${(o.includes(v)?o:[...o,v]).map(x=>`<option value="${esc(x)}"${x===v?" selected":""}>${esc(x)||"-"}</option>`).join("")}</select></td>`;
-const rows=it.map(i=>{const id=esc(i.id),op=open.has(i.id);
-const cells=ver?ce(i,"t",i.t)+ce(i,"lg",i.lg)+ce(i,"vr",i.vr)+dd(i,"vu",["Yes","No","Not Sure"],i.vu||"Not Sure",i.vu==="Yes"?"yes":"")+dd(i,"pb",["Yes","No","Not Sure","NA",""],i.pb||"",i.pb==="Yes"?"yes":""):ce(i,"t",i.t)+ce(i,"ly",i.ly||"Application")+`<td><select class="sv${i.v}" data-f="v" data-id="${id}">${opt(V,i.v)}</select></td>`+ce(i,"ep",i.ep)+ce(i,"f",i.f)+ce(i,"rf",i.rf)+ce(i,"sn",i.sn);
-return`<tr class="${i.s}">${cells}<td><select class="s ${i.s}" data-f="s" data-id="${id}">${opt(S,i.s)}</select></td><td><button class="nt2" data-ex="${id}" aria-label="Details">${op?"▴":"▾"}</button></td></tr>`+(op?`<tr class="dt"><td colspan="${hd.length+2}"><b>How to fix</b><br>${i.k?esc(i.k).replace(/ (\d\) )/g,"<br>$1"):"No action listed."}<div class="ex" style="margin-top:10px;grid-column:auto"><label>Owner<input data-f="o" data-id="${id}" value="${esc(i.o)}" placeholder="Name"></label><label>Due date<input type="date" data-f="d" data-id="${id}" value="${esc(i.d)}"></label><label class="f">Notes<textarea rows="2" data-f="n" data-id="${id}">${esc(i.n)}</textarea></label></div><p style="margin:10px 0 0">${i.c?`<button class="btn g2" data-del="${id}">${cd===i.id?"Click again to confirm delete":"Delete this row"}</button>`:'<span class="ff">Built-in row. It can be edited but not deleted.</span>'}</p></td></tr>`:"")}).join("");
-el.innerHTML=`<p style="margin:14px 0 0"><button class="btn" data-addrow="${m}">Add row</button> <span class="sub">Click any cell to edit. Enter saves, Shift+Enter adds a line.</span></p><div class="tw" style="margin-top:8px"><table class="t"><tr>${hd.concat(["Status",""]).map(h=>`<th>${h}</th>`).join("")}</tr>${rows}</table></div>`}
-function render(){stats();list();TBL()}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-tog],[data-ex],[data-area],[data-ph],[data-del],[data-ly],[data-tb],[data-addrow]");if(!t)return;const d=t.dataset;
-if(d.tog){const i=all().find(x=>x.id===d.tog);upd(d.tog,"s",i&&i.s==="done"?"todo":"done")}
-else if(d.ex){cd=null;open.has(d.ex)?open.delete(d.ex):open.add(d.ex);list();TBL()}
-else if(d.area!==undefined){st.a=st.a===d.area?"":d.area;$("fa").value=st.a;render()}
-else if(d.ph!==undefined){st.ph=+d.ph;render()}
-else if(d.ly!==undefined){st.l=d.ly;st.a="";$("fa").value="";render()}
-else if(d.tb!==undefined){st.t=d.tb;st.a="";st.ph=-1;$("fa").value="";render();window.scrollTo(0,0)}
-else if(d.addrow){const m=d.addrow,pre={APP1:"A1",APP2:"A2",VER:"V"}[m],used=new Set([...base.map(i=>i.id),...Object.keys(ov)]);let n=1;while(used.has(pre+"-"+n))n++;const id=pre+"-"+n;ov[id]={c:1,a:m,v:"M",p:0,t:m==="VER"?"New application":"New issue",f:"",s:"todo",vu:"Not Sure",pb:"Not Sure",ly:"Application"};upd(id,"c",1)}
-else if(d.del){const i=all().find(x=>x.id===d.del);if(!i||!i.c)return;if(cd===d.del){cd=null;open.delete(d.del);upd(d.del,"x",1)}else{cd=d.del;list();TBL()}}});
-document.addEventListener("change",e=>{const t=e.target,d=t.dataset;if(!d.f)return;if(d.f==="vu")ov[d.id]={...(ov[d.id]||{}),v:t.value==="Yes"?"H":t.value==="No"?"L":"M"};upd(d.id,d.f,t.value,["s","v","vu","pb"].includes(d.f)?undefined:0)});
-document.addEventListener("focusout",e=>{const t=e.target,d=t.dataset;if(d&&d.ce!==undefined)upd(d.id,d.ce,t.textContent.trim(),0)});
-document.addEventListener("keydown",e=>{if(e.target.dataset&&e.target.dataset.ce!==undefined&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();e.target.blur()}});
-document.addEventListener("paste",e=>{if(e.target.dataset&&e.target.dataset.ce!==undefined){e.preventDefault();document.execCommand("insertText",false,e.clipboardData.getData("text/plain"))}});
-$("fa").innerHTML='<option value="">All areas</option>'+opt(A);$("fv").innerHTML='<option value="">All severities</option>'+opt(V);$("fs").innerHTML='<option value="">All statuses</option>'+opt(S);
-$("na").innerHTML=opt(A);$("nv").innerHTML=opt(V,"H");$("np").innerHTML=P.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
-$("q").oninput=e=>{st.q=e.target.value.toLowerCase();list()};
-$("fa").onchange=e=>{st.a=e.target.value;render()};$("fv").onchange=e=>{st.v=e.target.value;list()};$("fs").onchange=e=>{st.s=e.target.value;list()};$("hd").onchange=e=>{st.hd=e.target.checked?1:0;list()};$("cp").onchange=e=>$("list").classList.toggle("cp",e.target.checked);
-$("open").onclick=()=>$("dg").showModal();$("cx").onclick=()=>$("dg").close();
-$("add").onclick=()=>{const t=$("nt").value.trim();if(!t)return;const a=$("na").value,used=new Set([...base.map(i=>i.id),...Object.keys(ov)]);let n=1;while(used.has(a+"-"+n))n++;const id=a+"-"+n;
-ov[id]={c:1,a,v:$("nv").value,p:+$("np").value,t,f:$("nf").value.trim()};upd(id,"c",1);$("nt").value="";$("nf").value="";$("dg").close()};
-$("sv").textContent="Changes are saved in this browser only.";render();
-(async()=>{try{const d=window.claude&&await claude.use("db");if(!d)return;db=d;$("sv").textContent="Changes are shared with everyone who has edit access to this page.";
-d.collection("items").onSnapshot(s=>{const n={};s.docs.forEach(x=>n[x.id]=x.data());ov=n;if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()},()=>{})}catch(e){}})();
-</script></body></html>
+LOG-4|M|2|Trace requests end to end|Link an API request to the database and Databricks queries it triggered.|Pass a trace ID from the API into query comments and job tags. Use your tracing tool to find slow endpoints and the queries behind them.`;
+      const HOW = {
+        "IAM-1": "1) In your SSO or identity provider, require MFA for all users and prefer authenticator apps or hardware keys. 2) Turn on enforced MFA in the GitHub org, AWS IAM Identity Center, Databricks and the VPN. 3) Export a user list per platform and chase anyone without MFA. 4) Disable SMS where an alternative exists.",
+        "IAM-2": "1) Sign in as root and add an authenticator or hardware MFA device. 2) On the Security credentials page, delete any root access keys. 3) Set a strong unique password kept in the team vault. 4) Use admin users or SSO roles for daily work and add an alarm on root sign-in.",
+        "IAM-3": "1) Export users from Git, AWS (IAM credential report), Databricks and each database. 2) Compare with the HR list of current staff and contractors. 3) Disable first, then delete after a week if nobody objects. 4) List admins per platform and remove anyone who does not need it.",
+        "IAM-4": "1) Find shared logins by asking teams and searching vaults. 2) Create one account per person and one named service account per app. 3) Rotate the shared password, then retire it. 4) Record an owner for each service account.",
+        "IAM-5": "1) Make the identity provider the source of truth for joiners and leavers. 2) Enable SCIM or SSO provisioning for GitHub, Databricks and other tools. 3) Add a leaver checklist for tools outside SSO (databases, AWS keys). 4) Test with a dummy account.",
+        "IAM-6": "1) Each quarter export admin and write access lists for Git, AWS, Databricks and production databases. 2) Send each list to its owner to confirm or remove. 3) Remove unconfirmed access after a deadline. 4) Keep the signed-off lists as evidence.",
+        "SEC-1": "1) Install gitleaks and run it on a full clone of each repo with all history. 2) Enable GitHub secret scanning for the whole organization. 3) Triage findings as real, test or false positive. 4) Record each real finding for rotation under SEC-2.",
+        "SEC-2": "1) For each real secret, create a new one first. 2) Update the apps that use it and deploy. 3) Revoke the old secret. 4) Check the provider logs for use of the old one during the exposure window.",
+        "SEC-3": "1) Create the secret in AWS Secrets Manager or SSM Parameter Store. 2) Give each service an IAM role that can read only its own secrets. 3) Change the app to read the secret at startup. 4) Delete it from code, .env files and CI variables.",
+        "SEC-4": "1) Add gitleaks as a pre-commit hook for all developers. 2) Add the same scan as a required CI check. 3) Record the date each secret was last rotated and set a reminder. 4) Review the secret list every quarter.",
+        "GIT-1": "1) In org settings, list repos by visibility. 2) Check each public repo for internal code or credentials. 3) Make mistaken ones private and rotate anything found. 4) Restrict who can change repo visibility.",
+        "GIT-2": "1) In Settings, Branches (or Rulesets), add a rule for main and release branches. 2) Require pull requests, at least one review and passing status checks. 3) Block force pushes and deletions. 4) Apply the same ruleset org-wide.",
+        "GIT-3": "1) List repo access and org owners. 2) Create a team per squad and grant access to teams only. 3) Set the default org permission to read or none. 4) Cut owners to two or three people.",
+        "GIT-4": "1) List personal access tokens and apps with org access. 2) Replace broad tokens with fine-grained tokens or a GitHub App. 3) Use per-repo deploy keys for servers. 4) Revoke old tokens and require expiry on new ones.",
+        "GIT-5": "1) Turn on Dependabot alerts and updates for all repos. 2) Or add Snyk to CI for Maven or Gradle, pip and npm. 3) Fail builds on Critical findings. 4) Review alerts weekly.",
+        "GIT-6": "1) Enable CodeQL default setup, or add Semgrep to CI. 2) Make the scan a required status check. 3) Triage existing findings by severity. 4) Fix injection and authentication findings first.",
+        "GIT-7": "1) Create a CODEOWNERS file listing auth, payments and infrastructure paths. 2) Assign a team to each path. 3) Turn on Require review from code owners in the branch rules. 4) Update the file when teams change.",
+        "CI-1": "1) Create an IAM OIDC identity provider for your CI. 2) Create a role trusted only for the repo and branch that deploys. 3) Change the pipeline to assume the role. 4) Delete the stored AWS keys.",
+        "CI-2": "1) List secrets per pipeline and remove the ones it does not use. 2) Use environments with required approvers for production. 3) Allow production deploys only from the protected branch. 4) Remove production credentials from laptops.",
+        "CI-3": "1) Pin each third-party action to a full commit hash. 2) Review it before upgrading. 3) Add Trivy or ECR scanning to the image build. 4) Fail the build on Critical findings.",
+        "AWS-1": "1) List Route 53 records, load balancers, public IPs and open security groups. 2) List S3 buckets with public access. 3) Scan your public IPs and domains from outside (nmap or an external scanner). 4) Record each public item with an owner and remove what nobody owns.",
+        "AWS-2": "1) In the S3 console, open Block Public Access settings for this account. 2) Turn on all four blocks. 3) For buckets that need public content, serve them through CloudFront. 4) Repeat in every account.",
+        "AWS-3": "1) List security group rules open to 0.0.0.0/0 on ports 22, 3389 and database ports. 2) Replace them with your VPN range or Session Manager. 3) Remove the rule. 4) Add an AWS Config rule to catch it again.",
+        "AWS-4": "1) Create a multi-region CloudTrail writing to a locked-down bucket. 2) Enable GuardDuty, Security Hub and AWS Config in every account and region. 3) Send findings to a channel. 4) Assign someone to review them.",
+        "AWS-5": "1) Generate the IAM credential report and find old access keys. 2) Run IAM Access Analyzer. 3) Replace wildcard (*) policies with specific actions and resources. 4) Replace long-lived keys with roles.",
+        "AWS-6": "1) Turn on default encryption for S3 and EBS. 2) Enable encryption on RDS (existing databases need a snapshot restore). 3) Enforce HTTPS-only with bucket policies and load balancer listeners. 4) Check with AWS Config rules.",
+        "AWS-7": "1) In the billing console, create a monthly budget with email alerts. 2) Add anomaly detection in Cost Explorer. 3) Alert on spend in regions you do not use. 4) Investigate any spike the same day.",
+        "NET-1": "1) Move databases and internal services into private subnets with no public IP. 2) Allow inbound only from the app security group on the needed port. 3) Use a NAT or VPC endpoints for outbound access. 4) Test that the database is not reachable from the internet.",
+        "NET-2": "1) Attach AWS WAF to your load balancer or API gateway. 2) Start with managed rule groups in count mode, then block. 3) Add rate-based rules per IP. 4) Review blocked and counted requests weekly.",
+        "NET-3": "1) List internal tools and dashboards reachable from the internet. 2) Put each behind a VPN, SSO proxy or zero-trust tool. 3) Close the public listener. 4) Confirm access from outside the VPN fails.",
+        "NET-4": "1) Check certificates and enable automatic renewal. 2) Disable TLS 1.0 and 1.1 on load balancers. 3) Limit outbound security group rules to required destinations. 4) Delete DNS records that point at removed services.",
+        "DBX-1": "1) In the account console, configure SSO with your identity provider and require MFA there. 2) Disable local password login. 3) Set up SCIM provisioning for users and groups. 4) Test that removing a user in the identity provider removes access.",
+        "DBX-2": "1) In workspace settings, Access tokens, list all tokens. 2) Revoke unused and old ones. 3) Set a maximum token lifetime and limit who can create tokens. 4) Move automation to OAuth M2M service principals.",
+        "DBX-3": "1) In the account console, list account admins and workspace admins. 2) Keep two or three per level. 3) Replace the rest with group grants. 4) Re-check every quarter.",
+        "DBX-4": "1) Export or search notebooks, jobs and cluster environment variables for keys and passwords. 2) Create secret scopes and move the values there. 3) Restrict READ on each scope to the groups that need it. 4) Rotate every value that was in plain text.",
+        "DBX-5": "1) In workspace settings, IP access lists: allow only office, VPN and CI ranges. 2) Plan PrivateLink and a customer-managed VPC. 3) Restrict outbound traffic from compute. 4) Test access from a blocked network.",
+        "DBX-6": "1) Confirm the workspace uses Unity Catalog and plan migration for legacy tables. 2) Create groups per role and grant to groups at catalog or schema level. 3) Remove direct user grants. 4) Replace mounts with external locations.",
+        "DBX-7": "1) Tag PII columns. 2) Create a masking function (for example show only the last four digits to non-privileged groups). 3) Apply it with ALTER TABLE ... SET MASK, or use row filters for row-level rules. 4) Test as a user who is not in the privileged group.",
+        "DBX-8": "1) In Admin settings, Compute, Policies, create a policy that limits node types, sets auto-termination and fixes the runtime. 2) Make it the default for non-admins. 3) Allow init scripts and libraries only from approved sources. 4) Remove the ability to create unrestricted clusters.",
+        "DBX-9": "1) Create a service principal per job group. 2) Set each job to run as that principal. 3) Deploy jobs from CI with Databricks Asset Bundles. 4) Remove edit rights on production jobs from individuals.",
+        "DBX-10": "1) Enable system tables and audit logs. 2) Query system.access.audit for token creation, admin changes and secret access. 3) Send the events to your central logging. 4) Create alerts for the high-risk events.",
+        "DBX-11": "1) List Delta Sharing shares and recipients and remove stale ones. 2) List external locations and storage credentials. 3) Limit who can create warehouses and download results. 4) Alert on large exports in the audit log.",
+        "K8S-1": "1) Confirm the API server endpoint is private or limited to known IP ranges. 2) Check that the dashboard is not exposed. 3) List cluster-admin bindings and remove individuals. 4) Use namespace-scoped roles for people and services.",
+        "K8S-2": "1) Search ConfigMaps and manifests for passwords and keys. 2) Move them to AWS Secrets Manager with the external secrets operator, or use sealed secrets. 3) Enable envelope encryption of secrets at rest. 4) Rotate anything that was stored in plain text.",
+        "K8S-3": "1) Set runAsNonRoot, readOnlyRootFilesystem and drop all capabilities in pod specs. 2) Enforce Pod Security Standards at namespace level. 3) Add a default-deny NetworkPolicy per namespace. 4) Add explicit allows between services.",
+        "K8S-4": "1) Use minimal base images and pull from a private registry. 2) Scan images on build and on a schedule. 3) Plan node and cluster upgrades each quarter. 4) Set resource limits on every workload.",
+        "DATA-1": "1) Check security groups and service types for Elasticsearch and Redis and remove public access. 2) Turn on authentication and TLS on both. 3) Test from outside your network that the ports are closed. 4) Rotate credentials if either was ever exposed.",
+        "DATA-2": "1) List backup jobs and where they are stored. 2) Keep a copy in a separate account with restricted access. 3) Restore one backup to a test environment and check the data. 4) Record the restore time and repeat quarterly.",
+        "DATA-3": "1) Enable the security features: authentication, TLS and roles. 2) Create a role per service limited to its indices. 3) Remove the built-in superuser from application configs. 4) Test that a service cannot read another service’s index.",
+        "DATA-4": "1) Set ACLs or requirepass and bind to a private interface. 2) Create a limited user per app. 3) Disable or rename CONFIG, FLUSHALL and FLUSHDB for app users. 4) Test with a client that has no password.",
+        "DATA-5": "1) List database users and what each can do. 2) Create one user per service with only the needed privileges. 3) Remove shared and root credentials from apps. 4) Rotate the passwords that were shared.",
+        "DATA-6": "1) Make a data inventory of PII, payment and internal data with owners. 2) Set retention limits and delete beyond them. 3) Use masked or synthetic data in dev and staging. 4) Check that no dev copy holds real PII.",
+        "DATA-7": "1) Find where card data enters and where it is stored. 2) Move card entry to the payment gateway’s hosted fields or page. 3) Confirm card numbers never reach your logs or database. 4) Complete the matching self-assessment questionnaire.",
+        "APP-1": "1) List endpoints that take an ID. 2) For each, call it as user A with user B’s ID and confirm it fails. 3) Enforce ownership checks in shared middleware. 4) Add the tests to CI.",
+        "APP-2": "1) Test that a user cannot join or read a conversation they are not part of. 2) Check authentication when the WebSocket connects and on each message. 3) Check attachment URLs are not guessable or public. 4) Validate file type and size on upload.",
+        "APP-3": "1) Calculate price and quantity on the server only. 2) Check order and ticket reads against the owner. 3) Make tickets and QR codes single-use with server-side state. 4) Rate limit booking by user and IP.",
+        "APP-4": "1) Use parameterized queries everywhere. 2) Validate input types and lengths at the edge. 3) For features that fetch URLs, allow only approved hosts and block internal IP ranges. 4) Add static analysis rules for injection.",
+        "APP-5": "1) Add per-user and per-IP limits on login, OTP and booking. 2) Lock or slow accounts after repeated failures. 3) Add bot protection on public forms. 4) Alert on spikes.",
+        "APP-6": "1) Use short access token expiry with refresh tokens. 2) Keep signing keys in a secret manager and rotate them. 3) Accept only the expected algorithm and check issuer and audience. 4) Invalidate sessions on password change.",
+        "APP-7": "1) Choose a tester and define scope: public apps and APIs. 2) Share a test environment with realistic data. 3) Fix findings by severity. 4) Re-test the fixes.",
+        "LOG-1": "1) Send application, AWS, Git and Databricks logs to one place. 2) Write alerts for new-location logins, privilege changes, mass downloads and failed-login spikes. 3) Send them to a channel someone watches. 4) Review noisy alerts monthly.",
+        "LOG-2": "1) Search logs for emails, tokens, card numbers and passwords. 2) Add log filters that redact them. 3) Remove stack traces from API responses. 4) Purge streams that held secrets.",
+        "LOG-3": "1) Send audit logs to a separate, write-restricted account. 2) Set a retention period. 3) Turn on log file validation in CloudTrail. 4) Route Critical alerts to the on-call person.",
+        "END-1": "1) Enforce disk encryption, automatic updates and screen lock with device management. 2) Install endpoint protection. 3) Report devices that fail the baseline. 4) Block unmanaged devices from production tools.",
+        "END-2": "1) Write a one-page list of steps for a lost device. 2) Enable remote lock and wipe. 3) Tell staff to report loss at once. 4) Revoke the device’s sessions and tokens.",
+        "END-3": "1) Run a short training for all staff. 2) Run a simulated phishing test. 3) Add a report button or mailbox. 4) Repeat twice a year.",
+        "GOV-1": "1) List repos, cloud accounts, domains, clusters, databases and SaaS tools. 2) Add an owner and a data sensitivity level to each. 3) Keep it in one shared sheet. 4) Review it quarterly.",
+        "IR-1": "1) List who to call and how to reach them out of hours. 2) Write the steps to isolate a system, rotate keys and revoke tokens in AWS, Git and Databricks. 3) Add who talks to customers and leadership. 4) Keep it to one page.",
+        "IR-2": "1) Pick a scenario such as a leaked AWS key. 2) Walk through it with the team using the runbook. 3) Note what was unclear or slow. 4) Update the runbook.",
+        "GOV-2": "1) Set a monthly patch day for servers, images and dependencies. 2) Agree deadlines: Critical in days, High in weeks. 3) Track findings with an owner and due date. 4) Report overdue ones weekly.",
+        "GOV-3": "1) List vendors that hold company or customer data. 2) Ask for their security report or certification. 3) Record what data each can access. 4) Write short security policies and decide on ISO 27001 or SOC 2."
+      };
+      const base = RAW.split("\n").map(l => {
+        const [id, v, p, t, f, w] = l.split("|"), k = id.split("-")[0];
+        return {
+          id,
+          a: k === "IR" ? "GOV" : k,
+          v,
+          p: +p,
+          t,
+          f,
+          k: w || HOW[id]
+        }
+      });
+      let ov = {},
+        st = {
+          ph: -1,
+          q: "",
+          a: "",
+          v: "",
+          s: "",
+          hd: 0
+        },
+        open = new Set(),
+        db = null,
+        cd = null;
+      try {
+        ov = JSON.parse(localStorage.getItem("sec-ov") || "{}")
+      } catch (e) {}
+      const $ = id => document.getElementById(id),
+        esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        } [c]));
+      const opt = (o, v) => Object.entries(o).map(([k, x]) => `<option value="${k}"${k===v?" selected":""}>${x}</option>`).join("");
+
+      function all() {
+        const x = base.map(i => ({
+          ...i,
+          ...(ov[i.id] || {}),
+          x: 0,
+          c: 0
+        }));
+        Object.keys(ov).forEach(id => {
+          const o = ov[id];
+          if (o && o.c) x.push({
+            id,
+            ...o
+          })
+        });
+        return x.filter(i => !i.x).map(i => ({
+          ...i,
+          s: S[i.s] ? i.s : "todo"
+        }))
+      }
+
+      function upd(id, k, v, r) {
+        ov[id] = {
+          ...(ov[id] || {}),
+          [k]: v
+        };
+        try {
+          if (db) db.doc("items/" + id).set(ov[id]);
+          else localStorage.setItem("sec-ov", JSON.stringify(ov))
+        } catch (e) {}
+        r === 0 ? stats() : render()
+      }
+
+      function pass(i) {
+        return (st.ph < 0 || i.p === st.ph) && (!st.a || i.a === st.a) && (!st.v || i.v === st.v) && (!st.s || i.s === st.s) && !(st.hd && i.s === "done") && (!st.q || (i.id + i.t + i.f + (i.o || "") + (i.n || "")).toLowerCase().includes(st.q))
+      }
+
+      function stats() {
+        const it = all(),
+          tot = it.length || 1,
+          c = {
+            todo: 0,
+            doing: 0,
+            blocked: 0,
+            done: 0
+          };
+        it.forEach(i => c[i.s]++);
+        const cr = it.filter(i => i.v === "C" && i.s !== "done").length;
+        $("hero").innerHTML = `<div style="display:flex;align-items:baseline;gap:10px"><span class="pct">${Math.round(c.done/tot*100)}%</span><span class="sub" style="margin:0">of ${it.length} items done</span></div><div class="bar"><i style="width:${c.done/tot*100}%;background:var(--ok)"></i><i style="width:${c.doing/tot*100}%;background:var(--wr)"></i><i style="width:${c.blocked/tot*100}%;background:var(--c)"></i></div><div class="tiles"><div class="tile"><b style="color:var(--c)">${cr}</b>Critical open</div><div class="tile"><b>${c.todo}</b>Not started</div><div class="tile"><b>${c.doing}</b>In progress</div><div class="tile"><b>${c.blocked}</b>Blocked</div></div>`;
+        $("areas").innerHTML = Object.entries(A).map(([k, n]) => {
+          const a = it.filter(i => i.a === k),
+            d = a.filter(i => i.s === "done").length,
+            o = a.filter(i => i.v === "C" && i.s !== "done").length;
+          return `<button class="ac${st.a===k?" on":""}" data-area="${k}"><b>${n}</b><div class="sub" style="margin:0;font-size:12px">${d}/${a.length} done${o?" · "+o+" critical open":""}</div><div class="mini"><i style="width:${a.length?d/a.length*100:0}%"></i></div></button>`
+        }).join("");
+        $("tabs").innerHTML = [
+          ["All", -1], ...P.map((n, i) => [n, i])
+        ].map(([n, i]) => `<button class="tab${st.ph===i?" on":""}" data-ph="${i}">${n} (${it.filter(x=>x.s!=="done"&&(i<0||x.p===i)).length} open)</button>`).join("")
+      }
+      const row = i => {
+        const id = esc(i.id),
+          op = open.has(i.id);
+        return `<div class="row v${i.v} ${i.s}"><button class="ck" data-tog="${id}" aria-label="Mark done">${i.s==="done"?"✓":""}</button><div><div class="tt">${esc(i.t)}</div><div class="ff">${esc(i.f)}</div><span class="b v${i.v}">${V[i.v]}</span><span class="b">${P[i.p]}</span><span class="b">${id}</span>${i.k?'<span class="b">How-to inside</span>':""}${i.c?'<span class="b">Added</span>':""}${i.o?`<span class="b">${esc(i.o)}</span>`:""}${i.d?`<span class="b">Due ${esc(i.d)}</span>`:""}</div><select class="s ${i.s}" data-f="s" data-id="${id}">${opt(S,i.s)}</select><button class="ck" style="border:0;color:var(--mu)" data-ex="${id}" aria-label="Details">${op?"▴":"▾"}</button>${op?`<div class="ex">${i.k?`<div class="f ff"><b>How to:</b><br>${esc(i.k).replace(/ (\d\) )/g,"<br>$1")}</div>`:""}<label>Owner<input data-f="o" data-id="${id}" value="${esc(i.o)}" placeholder="Name"></label><label>Due date<input type="date" data-f="d" data-id="${id}" value="${esc(i.d)}"></label><label class="f">Notes<textarea rows="2" data-f="n" data-id="${id}">${esc(i.n)}</textarea></label>${i.c?`<button class="btn g2" data-del="${id}">${cd===i.id?"Click again to confirm delete":"Delete this item"}</button>`:'<span class="f ff">Built-in item. It can be edited but not deleted.</span>'}</div>`:""}</div>`
+      };
+
+      function list() {
+        const it = all().filter(pass);
+        let h = "";
+        Object.entries(A).forEach(([k, n]) => {
+          const g = it.filter(i => i.a === k).sort((a, b) => "CHML".indexOf(a.v) - "CHML".indexOf(b.v));
+          if (!g.length) return;
+          h += `<div class="g"><h2><span>${n}</span><span class="sub" style="margin:0;font-weight:400">${g.filter(i=>i.s==="done").length}/${g.length} done</span></h2>${g.map(row).join("")}</div>`
+        });
+        $("list").innerHTML = h || '<p class="sub">No items match these filters.</p>'
+      }
+
+      function render() {
+        stats();
+        list()
+      }
+      document.addEventListener("click", e => {
+        const t = e.target.closest("[data-tog],[data-ex],[data-area],[data-ph],[data-del]");
+        if (!t) return;
+        const d = t.dataset;
+        if (d.tog) {
+          const i = all().find(x => x.id === d.tog);
+          upd(d.tog, "s", i && i.s === "done" ? "todo" : "done")
+        } else if (d.ex) {
+          cd = null;
+          open.has(d.ex) ? open.delete(d.ex) : open.add(d.ex);
+          list()
+        } else if (d.area !== undefined) {
+          st.a = st.a === d.area ? "" : d.area;
+          $("fa").value = st.a;
+          render()
+        } else if (d.ph !== undefined) {
+          st.ph = +d.ph;
+          render()
+        } else if (d.del) {
+          const i = all().find(x => x.id === d.del);
+          if (!i || !i.c) return;
+          if (cd === d.del) {
+            cd = null;
+            open.delete(d.del);
+            upd(d.del, "x", 1)
+          } else {
+            cd = d.del;
+            list()
+          }
+        }
+      });
+      document.addEventListener("change", e => {
+        const t = e.target,
+          d = t.dataset;
+        if (d.f) upd(d.id, d.f, t.value, d.f === "s" ? undefined : 0)
+      });
+      $("fa").innerHTML = '<option value="">All areas</option>' + opt(A);
+      $("fv").innerHTML = '<option value="">All severities</option>' + opt(V);
+      $("fs").innerHTML = '<option value="">All statuses</option>' + opt(S);
+      $("na").innerHTML = opt(A);
+      $("nv").innerHTML = opt(V, "H");
+      $("np").innerHTML = P.map((n, i) => `<option value="${i}">${n}</option>`).join("");
+      $("q").oninput = e => {
+        st.q = e.target.value.toLowerCase();
+        list()
+      };
+      $("fa").onchange = e => {
+        st.a = e.target.value;
+        render()
+      };
+      $("fv").onchange = e => {
+        st.v = e.target.value;
+        list()
+      };
+      $("fs").onchange = e => {
+        st.s = e.target.value;
+        list()
+      };
+      $("hd").onchange = e => {
+        st.hd = e.target.checked ? 1 : 0;
+        list()
+      };
+      $("cp").onchange = e => $("list").classList.toggle("cp", e.target.checked);
+      $("open").onclick = () => $("dg").showModal();
+      $("cx").onclick = () => $("dg").close();
+      $("add").onclick = () => {
+        const t = $("nt").value.trim();
+        if (!t) return;
+        const a = $("na").value,
+          used = new Set([...base.map(i => i.id), ...Object.keys(ov)]);
+        let n = 1;
+        while (used.has(a + "-" + n)) n++;
+        const id = a + "-" + n;
+        ov[id] = {
+          c: 1,
+          a,
+          v: $("nv").value,
+          p: +$("np").value,
+          t,
+          f: $("nf").value.trim()
+        };
+        upd(id, "c", 1);
+        $("nt").value = "";
+        $("nf").value = "";
+        $("dg").close()
+      };
+      $("sv").textContent = "Changes are saved in this browser only.";
+      render();
+      (async () => {
+        try {
+          const d = window.claude && await claude.use("db");
+          if (!d) return;
+          db = d;
+          $("sv").textContent = "Changes are shared with everyone who has edit access to this page.";
+          d.collection("items").onSnapshot(s => {
+            const n = {};
+            s.docs.forEach(x => n[x.id] = x.data());
+            ov = n;
+            if (!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) render()
+          }, () => {})
+        } catch (e) {}
+      })();
+    </script>
+  </body>
+</html>
